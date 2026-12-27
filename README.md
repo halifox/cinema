@@ -112,6 +112,26 @@ flutter build ipa --release --dart-define="CMS_BASE_URL=https://example.com"
 
 Android APK 输出到 `build/app/outputs/flutter-apk/`；iOS 未签名应用输出到 `build/ios/iphoneos/`，签名 IPA 输出到 `build/ios/ipa/`。仓库的发布工作流会将未签名 iOS 应用另行打包为 IPA。
 
+### GitHub 发布
+
+发布版本使用 CalVer `YYYY.M.PATCH`。月份不补零，每月首版的 `PATCH` 为 `0`，同月后续版本依次递增，最多到 `9999`。例如 `2026.12.0`、`2026.12.1`、`2027.1.0`。工作流从标签取应用版本，按 `(YYYY × 12 + M − 1) × 10000 + PATCH + 4` 计算 Android 和 iOS 构建号。`2026.12.0` 的构建号为 `243230004`。
+
+在 Actions 中选择 **Publish next CalVer release** 并从 `master` 运行，即可自动分配版本、推送标签并发布。工作流按 UTC 月份查找现有标签，有则将最大 `PATCH` 加一，无则从 `0` 开始。如果当月最新标签已指向此次运行的提交，工作流会复用它。`pubspec.yaml` 中的版本仍用于手动留空的构建。
+
+也可以手动创建并推送标签，例如：
+
+```bash
+git tag v2026.12.0
+git push origin refs/tags/v2026.12.0
+```
+
+在 Actions 中手动运行 **Build Android and iOS** 时，填写已有标签（例如 `v2026.12.0`）会检出该标签对应的提交并发布附件。留空会按工作流所选引用中的 `pubspec.yaml` 版本和构建号打包，产物可在 Actions 中下载。
+
+标签 `v2026.12.0` 的 Release 附件如下。两个文件齐备后才执行发布。
+
+- `cinema-android-arm64-2026.12.0.apk`（发布密钥签名）
+- `cinema-ios-arm64-unsigned-2026.12.0.ipa`（未签名）
+
 ### 技术栈
 
 - **UI 框架** — Flutter / liquid_glass_widgets
